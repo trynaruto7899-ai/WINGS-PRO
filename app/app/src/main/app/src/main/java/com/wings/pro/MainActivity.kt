@@ -249,21 +249,8 @@ class MainActivity : Activity() {
             setPadding(15, 15, 15, 15)
         }
 
-        content.addView(question)
-
+        c
         content.addView(
             makeButton("ASK WINGS AI") {
 
-                if (question.text.toString().trim().isEmpty()) {
-                    question.error = "Write a question first"
-                } else {
-                    Toast.makeText(
-                        this,
-                        "AI connection coming next!",
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
-            }
-        )
-    }
-}
+    
