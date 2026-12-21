@@ -4,73 +4,94 @@ import android.app.Activity
 import android.os.Bundle
 import android.graphics.Color
 import android.graphics.Typeface
-import android.view.Gravity
-import android.view.View
-import android.widget.*
 import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
+import android.widget.*
 
 class MainActivity : Activity() {
 
-    private val gold = Color.rgb(235, 185, 65)
+    private val gold = Color.rgb(240, 190, 55)
     private val black = Color.rgb(12, 12, 15)
-    private val panel = Color.rgb(29, 29, 34)
+    private val panel = Color.rgb(35, 35, 40)
 
-    private lateinit var root: LinearLayout
+    private lateinit var content: LinearLayout
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        showSensitivity()
-    }
-
-    private fun background(color: Int, radius: Float = 15f): GradientDrawable {
+    private fun makeBg(color: Int): GradientDrawable {
         return GradientDrawable().apply {
             setColor(color)
-            cornerRadius = radius
+            cornerRadius = 18f
         }
     }
 
-    private fun text(
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        try {
+            showSensitivity()
+        } catch (e: Exception) {
+            Toast.makeText(
+                this,
+                "WINGS PRO startup error: ${e.message}",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
+    private fun makeText(
         value: String,
-        size: Float = 16f,
-        color: Int = Color.WHITE
+        size: Float,
+        color: Int
     ): TextView {
         return TextView(this).apply {
             text = value
             textSize = size
             setTextColor(color)
             gravity = Gravity.CENTER
-            setPadding(12, 12, 12, 12)
+            setPadding(12, 15, 12, 15)
         }
     }
 
-    private fun button(value: String, action: () -> Unit): Button {
+    private fun makeButton(
+        value: String,
+        action: () -> Unit
+    ): Button {
         return Button(this).apply {
             text = value
             textSize = 14f
             setTextColor(Color.BLACK)
-            background = background(gold, 16f)
+            background = makeBg(gold)
             setOnClickListener { action() }
         }
     }
 
     private fun setup(title: String) {
-        root = LinearLayout(this).apply {
+
+        val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(18, 15, 18, 12)
+            setPadding(16, 15, 16, 12)
             setBackgroundColor(black)
         }
 
-        val heading = text("🦅 WINGS PRO", 27f, gold)
+        val heading = makeText(
+            "🦅 WINGS PRO",
+            28f,
+            gold
+        )
+
         heading.typeface = Typeface.DEFAULT_BOLD
         root.addView(heading)
 
-        root.addView(text(title, 17f, Color.WHITE))
-
-        val content = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-        }
+        root.addView(
+            makeText(title, 19f, Color.WHITE)
+        )
 
         val scroll = ScrollView(this)
+
+        content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(5, 10, 5, 10)
+        }
+
         scroll.addView(content)
 
         root.addView(
@@ -80,88 +101,105 @@ class MainActivity : Activity() {
             )
         )
 
-        val nav = LinearLayout(this).apply {
+        val navigation = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-            setPadding(0, 8, 0, 0)
         }
 
-        nav.addView(
-            button("SENSITIVITY") { showSensitivity() },
+        navigation.addView(
+            makeButton("SENSITIVITY") {
+                showSensitivity()
+            },
             LinearLayout.LayoutParams(0, -2, 1f)
         )
 
-        nav.addView(
-            button("WINGS AI") { showAI() },
+        navigation.addView(
+            makeButton("WINGS AI") {
+                showAI()
+            },
             LinearLayout.LayoutParams(0, -2, 1f)
         )
 
-        root.addView(nav)
+        root.addView(navigation)
+
         setContentView(root)
-
-        currentContent = content
     }
 
-    private lateinit var currentContent: LinearLayout
-
     private fun showSensitivity() {
+
         setup("SENSITIVITY GENERATOR")
 
-        currentContent.addView(text("SELECT YOUR GAME", 18f, gold))
-
-        val games = listOf(
-            "Blood Strike",
-            "Free Fire",
-            "PUBG Mobile",
-            "Call of Duty"
+        content.addView(
+            makeText("SELECT YOUR GAME", 18f, gold)
         )
 
-        val game = Spinner(this)
-        game.adapter = ArrayAdapter(
+        val games = Spinner(this)
+
+        games.adapter = ArrayAdapter(
             this,
             android.R.layout.simple_spinner_dropdown_item,
-            games
+            listOf(
+                "Blood Strike",
+                "Free Fire",
+                "PUBG Mobile",
+                "Call of Duty"
+            )
         )
-        currentContent.addView(game)
 
-        currentContent.addView(text("MOBILE MODEL", 16f, gold))
+        content.addView(games)
+
+        content.addView(
+            makeText("MOBILE MODEL", 17f, gold)
+        )
 
         val model = EditText(this).apply {
-            hint = "Enter mobile model name"
-            setHintTextColor(Color.GRAY)
+            hint = "Enter your mobile model"
             setTextColor(Color.WHITE)
-            background = background(panel)
-            setPadding(15, 12, 15, 12)
+            setHintTextColor(Color.LTGRAY)
+            background = makeBg(panel)
+            setPadding(15, 10, 15, 10)
         }
-        currentContent.addView(model)
 
-        currentContent.addView(text("MOBILE RAM", 16f, gold))
+        content.addView(model)
+
+        content.addView(
+            makeText("RAM", 17f, gold)
+        )
 
         val ram = Spinner(this)
+
         ram.adapter = ArrayAdapter(
             this,
             android.R.layout.simple_spinner_dropdown_item,
-            listOf("2 GB", "3 GB", "4 GB", "6 GB", "8 GB", "12 GB", "16 GB")
+            listOf(
+                "2 GB",
+                "3 GB",
+                "4 GB",
+                "6 GB",
+                "8 GB",
+                "12 GB",
+                "16 GB"
+            )
         )
-        currentContent.addView(ram)
 
-        currentContent.addView(
-            button("GENERATE SENSITIVITY") {
+        content.addView(ram)
+
+        content.addView(
+            makeButton("GENERATE SENSITIVITY") {
+
                 val phone = model.text.toString().trim()
 
                 if (phone.isEmpty()) {
-                    Toast.makeText(
-                        this,
-                        "Enter your mobile model",
-                        Toast.LENGTH_SHORT
-                    ).show()
+
+                    model.error = "Enter mobile model"
+
                 } else {
+
                     val result = """
-                        GAME: ${game.selectedItem}
+                        GAME: ${games.selectedItem}
                         PHONE: $phone
                         RAM: ${ram.selectedItem}
 
-                        Recommended starting profile:
+                        Recommended starting values:
 
                         General: 90
                         Red Dot: 85
@@ -170,12 +208,12 @@ class MainActivity : Activity() {
                         Sniper: 50
                         Free Look: 75
 
-                        These are starting suggestions.
-                        Adjust according to your gameplay.
+                        Adjust these values
+                        according to your gameplay.
                     """.trimIndent()
 
-                    currentContent.addView(
-                        text(result, 16f, gold)
+                    content.addView(
+                        makeText(result, 16f, gold)
                     )
                 }
             }
@@ -183,48 +221,49 @@ class MainActivity : Activity() {
     }
 
     private fun showAI() {
+
         setup("WINGS AI ASSISTANT")
 
-        currentContent.addView(
-            text("🦅 ASK ANYTHING ABOUT GAMING", 18f, gold)
+        content.addView(
+            makeText(
+                "🦅 WINGS AI",
+                25f,
+                gold
+            )
+        )
+
+        content.addView(
+            makeText(
+                "Ask anything about any game!",
+                17f,
+                Color.WHITE
+            )
         )
 
         val question = EditText(this).apply {
-            hint = "Ask anything about any game..."
-            setHintTextColor(Color.GRAY)
+            hint = "Write your gaming question..."
             setTextColor(Color.WHITE)
-            background = background(panel)
+            setHintTextColor(Color.LTGRAY)
+            background = makeBg(panel)
             minLines = 3
-            gravity = Gravity.TOP
             setPadding(15, 15, 15, 15)
         }
 
-        currentContent.addView(question)
+        content.addView(question)
 
-        currentContent.addView(
-            button("ASK WINGS AI") {
+        content.addView(
+            makeButton("ASK WINGS AI") {
+
                 if (question.text.toString().trim().isEmpty()) {
-                    Toast.makeText(
-                        this,
-                        "Please enter your question",
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    question.error = "Write a question first"
                 } else {
                     Toast.makeText(
                         this,
-                        "AI connection will be added next!",
+                        "AI connection coming next!",
                         Toast.LENGTH_LONG
                     ).show()
                 }
             }
-        )
-
-        currentContent.addView(
-            text(
-                "Gaming tips • Game guides • Sensitivity help",
-                14f,
-                gold
-            )
         )
     }
 }
